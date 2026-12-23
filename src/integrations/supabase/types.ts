@@ -39,6 +39,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          image_url: string | null
           is_active: boolean
           is_emergency: boolean
           slug: string
@@ -50,6 +51,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          image_url?: string | null
           is_active?: boolean
           is_emergency?: boolean
           slug: string
@@ -61,11 +63,132 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          image_url?: string | null
           is_active?: boolean
           is_emergency?: boolean
           slug?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      blog_posts: {
+        Row: {
+          author: string
+          author_avatar_url: string
+          content: string
+          created_at: string
+          id: string
+          likes: number
+          slug: string
+          tags: string[]
+          title: string
+          views: number
+        }
+        Insert: {
+          author: string
+          author_avatar_url?: string
+          content: string
+          created_at?: string
+          id?: string
+          likes?: number
+          slug: string
+          tags?: string[]
+          title: string
+          views?: number
+        }
+        Update: {
+          author?: string
+          author_avatar_url?: string
+          content?: string
+          created_at?: string
+          id?: string
+          likes?: number
+          slug?: string
+          tags?: string[]
+          title?: string
+          views?: number
+        }
+        Relationships: []
+      }
+      candidates: {
+        Row: {
+          bio: string
+          election_id: string
+          id: string
+          image_url: string
+          name: string
+          user_id: string
+          votes_count: number
+        }
+        Insert: {
+          bio: string
+          election_id: string
+          id?: string
+          image_url: string
+          name: string
+          user_id: string
+          votes_count?: number
+        }
+        Update: {
+          bio?: string
+          election_id?: string
+          id?: string
+          image_url?: string
+          name?: string
+          user_id?: string
+          votes_count?: number
+        }
+        Relationships: []
+      }
+      elections: {
+        Row: {
+          description: string
+          end_date: string
+          id: string
+          start_date: string
+          status: "upcoming" | "active" | "completed"
+          title: string
+        }
+        Insert: {
+          description: string
+          end_date: string
+          id?: string
+          start_date: string
+          status: "upcoming" | "active" | "completed"
+          title: string
+        }
+        Update: {
+          description?: string
+          end_date?: string
+          id?: string
+          start_date?: string
+          status?: "upcoming" | "active" | "completed"
+          title?: string
+        }
+        Relationships: []
+      }
+      votes: {
+        Row: {
+          candidate_id: string
+          created_at: string
+          election_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          candidate_id: string
+          created_at?: string
+          election_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          candidate_id?: string
+          created_at?: string
+          election_id?: string
+          id?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -165,6 +288,10 @@ export type Database = {
       is_admin: {
         Args: { user_uuid?: string }
         Returns: boolean
+      }
+      increment_votes: {
+        Args: { candidate_id: string }
+        Returns: undefined
       }
       verify_admin_user: {
         Args: { user_uuid: string }

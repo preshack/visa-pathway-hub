@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Lock, Mail } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
+import { useAdminAuth } from '@/components/auth/AdminAuthProvider';
 
 const AdminLoginPage = () => {
   const [email, setEmail] = useState('');
@@ -11,44 +12,28 @@ const AdminLoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
-
-  // Get admin credentials from environment variables
-  const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL;
-  const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD;
-
-  // Verify environment variables are set
-  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
-    console.error('Admin credentials not properly configured in environment variables');
-  }
+  const { signIn } = useAdminAuth();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-        // Set admin session
-        sessionStorage.setItem('isAdminAuthenticated', 'true');
-        sessionStorage.setItem('adminEmail', email);
+      // Authentication is verified server-side by Supabase Auth and the
+      // admin_users table. No credentials are compared in the browser.
+      await signIn(email, password);
 
-        toast({
-          title: "Login successful",
-          description: "Welcome back, Admin!",
-          variant: "default",
-        });
+      toast({
+        title: "Login successful",
+        description: "Welcome back, Admin!",
+        variant: "default",
+      });
 
-        navigate('/admin-dashboard');
-      } else {
-        toast({
-          title: "Login failed",
-          description: "Invalid email or password",
-          variant: "destructive",
-        });
-      }
+      navigate('/admin-dashboard');
     } catch (error) {
       toast({
-        title: "Error",
-        description: "An error occurred during login",
+        title: "Login failed",
+        description: "Invalid email or password, or this account is not an administrator",
         variant: "destructive",
       });
     } finally {

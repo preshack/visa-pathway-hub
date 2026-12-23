@@ -5,12 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, Calendar, User, ArrowRight, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { createClient } from '@supabase/supabase-js';
-
-// Initialize Supabase client
-const supabaseUrl = 'https://mpckiisrkczpdnyzpqpm.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wY2tpaXNya2N6cGRueXpwcXBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTQ4MzQwMjEsImV4cCI6MjAzMDQxMDAyMX0.ZBWcdHw1t0P4j4r0sqFxaj_aiGYAgse5FZE3MIobN8Q';
-const supabase = createClient(supabaseUrl, supabaseKey);
+import { supabase } from '@/integrations/supabase/client';
 
 type BlogPost = {
   id: string;
@@ -69,7 +64,7 @@ const BlogPage = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      
+
       <main className="flex-grow pt-28">
         <section className="py-16 bg-gradient-to-br from-visa-light via-white to-blue-50">
           <div className="container-custom mx-auto">
@@ -80,7 +75,7 @@ const BlogPage = () => {
               Stay up-to-date with the latest news, tips, and stories related to the F-1 visa process
               and studying in the United States.
             </p>
-            
+
             <div className="mt-8 max-w-lg">
               <Input
                 type="text"
@@ -92,7 +87,7 @@ const BlogPage = () => {
             </div>
           </div>
         </section>
-        
+
         <section className="py-16">
           <div className="container-custom mx-auto">
             {isLoading ? (

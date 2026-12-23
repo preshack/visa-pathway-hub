@@ -4,12 +4,7 @@ import Footer from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
 import { Calendar, User, Clock, ArrowLeft, Share, ThumbsUp, Loader2, ArrowRight } from 'lucide-react';
 import { Link, useParams, Navigate } from 'react-router-dom';
-import { createClient } from '@supabase/supabase-js';
-
-// Initialize Supabase client
-const supabaseUrl = 'https://mpckiisrkczpdnyzpqpm.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wY2tpaXNya2N6cGRueXpwcXBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTQ4MzQwMjEsImV4cCI6MjAzMDQxMDAyMX0.ZBWcdHw1t0P4j4r0sqFxaj_aiGYAgse5FZE3MIobN8Q';
-const supabase = createClient(supabaseUrl, supabaseKey);
+import { supabase } from '@/integrations/supabase/client';
 
 type BlogPost = {
   id: string;
@@ -87,7 +82,7 @@ const BlogPostPage = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      
+
       <main className="flex-grow pt-28">
         {isLoading ? (
           <section className="py-24">
@@ -105,27 +100,27 @@ const BlogPostPage = () => {
                     <ArrowLeft size={16} className="mr-2" />
                     Back to Blog
                   </Link>
-                  
+
                   <Button variant="outline" size="icon">
                     <Share className="h-4 w-4" />
                   </Button>
                 </div>
-                
+
                 <h1 className="text-4xl font-serif font-bold text-visa-navy mb-6">
                   {blogPost.title}
                 </h1>
-                
+
                 <div className="flex items-center text-gray-600 mb-4">
                   <div className="flex items-center mr-4">
                     <User className="mr-2 h-5 w-5 text-visa-blue" />
                     <span className="font-medium">{blogPost.author}</span>
                   </div>
-                  
+
                   <div className="flex items-center mr-4">
                     <Calendar className="mr-2 h-5 w-5 text-visa-blue" />
                     <span>{formatDate(blogPost.created_at)}</span>
                   </div>
-                  
+
                   <div className="flex items-center">
                     <Clock className="mr-2 h-5 w-5 text-visa-blue" />
                     <span>{formatTime(blogPost.created_at)}</span>
@@ -133,13 +128,13 @@ const BlogPostPage = () => {
                 </div>
               </div>
             </section>
-            
+
             <section className="py-16">
               <div className="container-custom mx-auto">
                 <div className="prose prose-lg max-w-none">
                   {blogPost.content}
                 </div>
-                
+
                 <div className="mt-12 flex justify-between items-center">
                   <div className="flex items-center space-x-4">
                     <Button variant="ghost" className="gap-2">
@@ -148,7 +143,7 @@ const BlogPostPage = () => {
                     </Button>
                     <span className="text-gray-500">{blogPost.likes} Likes</span>
                   </div>
-                  
+
                   <span className="text-gray-500">{blogPost.views} Views</span>
                 </div>
               </div>

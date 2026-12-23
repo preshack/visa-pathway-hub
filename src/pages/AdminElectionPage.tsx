@@ -1,18 +1,12 @@
-
 import React, { useState, useEffect } from 'react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
 import { Calendar, User, ThumbsUp, Trophy, Clock, Loader2, Info, ArrowRight } from 'lucide-react';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-
-// Initialize Supabase client
-const supabaseUrl = 'https://mpckiisrkczpdnyzpqpm.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wY2tpaXNya2N6cGRueXpwcXBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTQ4MzQwMjEsImV4cCI6MjAzMDQxMDAyMX0.ZBWcdHw1t0P4j4r0sqFxaj_aiGYAgse5FZE3MIobN8Q';
-const supabase = createClient(supabaseUrl, supabaseKey);
 
 type Candidate = {
   id: string;
@@ -52,12 +46,12 @@ const AdminElectionPage = () => {
     if (activeElection) {
       fetchCandidates(activeElection.id);
       checkUserVote(activeElection.id);
-      
+
       if (activeElection.status === 'active') {
         const interval = setInterval(() => {
           updateTimeRemaining(activeElection.end_date);
         }, 1000);
-        
+
         return () => clearInterval(interval);
       }
     }
@@ -76,8 +70,8 @@ const AdminElectionPage = () => {
       }
 
       // Add mock elections if none exist
-      const electionsData = data && data.length > 0 
-        ? data 
+      const electionsData = data && data.length > 0
+        ? data
         : [
             {
               id: '1',
@@ -88,9 +82,9 @@ const AdminElectionPage = () => {
               status: 'active' as const
             }
           ];
-      
+
       setElections(electionsData);
-      
+
       // Set the active election (most recent active or upcoming)
       const active = electionsData.find(e => e.status === 'active');
       const upcoming = electionsData.find(e => e.status === 'upcoming');
@@ -227,7 +221,7 @@ const AdminElectionPage = () => {
       toast.error('You must be logged in to vote');
       return;
     }
-    
+
     if (hasVoted) {
       toast.error('You have already voted in this election');
       return;
@@ -245,9 +239,9 @@ const AdminElectionPage = () => {
       if (activeElection.id === '1') {
         // Update the UI optimistically
         setCandidates(
-          candidates.map(candidate => 
-            candidate.id === candidateId 
-              ? { ...candidate, votes_count: candidate.votes_count + 1 } 
+          candidates.map(candidate =>
+            candidate.id === candidateId
+              ? { ...candidate, votes_count: candidate.votes_count + 1 }
               : candidate
           )
         );
@@ -262,9 +256,9 @@ const AdminElectionPage = () => {
       const { error } = await supabase
         .from('votes')
         .insert([
-          { 
-            user_id: user.id, 
-            candidate_id: candidateId, 
+          {
+            user_id: user.id,
+            candidate_id: candidateId,
             election_id: activeElection.id,
             created_at: new Date().toISOString()
           }
@@ -281,13 +275,13 @@ const AdminElectionPage = () => {
 
       // Update local state
       setCandidates(
-        candidates.map(candidate => 
-          candidate.id === candidateId 
-            ? { ...candidate, votes_count: candidate.votes_count + 1 } 
+        candidates.map(candidate =>
+          candidate.id === candidateId
+            ? { ...candidate, votes_count: candidate.votes_count + 1 }
             : candidate
         )
       );
-      
+
       setHasVoted(true);
       setVotedFor(candidateId);
       toast.success('Your vote has been recorded!');
@@ -310,7 +304,7 @@ const AdminElectionPage = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      
+
       <main className="flex-grow pt-28">
         <section className="py-16 bg-gradient-to-br from-visa-light via-white to-blue-50">
           <div className="container-custom mx-auto">
@@ -318,7 +312,7 @@ const AdminElectionPage = () => {
               Admin <span className="text-visa-blue">Elections 2025</span>
             </h1>
             <p className="text-lg text-gray-700 max-w-3xl mb-6">
-              Vote for the next group of administrators who will guide our community and help students 
+              Vote for the next group of administrators who will guide our community and help students
               with their F-1 visa journey.
             </p>
 
@@ -331,7 +325,7 @@ const AdminElectionPage = () => {
                       {formatDate(activeElection.start_date)} - {formatDate(activeElection.end_date)}
                     </p>
                   </div>
-                  
+
                   {activeElection.status === 'active' && (
                     <div className="bg-visa-blue bg-opacity-10 px-4 py-2 rounded-full flex items-center">
                       <Clock size={18} className="text-visa-blue mr-2" />
@@ -339,7 +333,7 @@ const AdminElectionPage = () => {
                     </div>
                   )}
                 </div>
-                
+
                 {activeElection.status === 'upcoming' && (
                   <div className="mt-4 bg-amber-50 text-amber-800 p-4 rounded-md flex items-start">
                     <Info size={20} className="mr-2 flex-shrink-0" />
@@ -348,7 +342,7 @@ const AdminElectionPage = () => {
                     </p>
                   </div>
                 )}
-                
+
                 {activeElection.status === 'completed' && (
                   <div className="mt-4 bg-blue-50 text-blue-800 p-4 rounded-md flex items-start">
                     <Trophy size={20} className="mr-2 flex-shrink-0" />
@@ -361,7 +355,7 @@ const AdminElectionPage = () => {
             )}
           </div>
         </section>
-        
+
         <section className="py-16">
           <div className="container-custom mx-auto">
             {isLoading ? (
@@ -375,7 +369,7 @@ const AdminElectionPage = () => {
                   <h2 className="text-2xl font-serif font-bold text-visa-navy">
                     {activeElection?.status === 'completed' ? 'Election Results' : 'Candidates'}
                   </h2>
-                  
+
                   {hasVoted && activeElection?.status === 'active' && (
                     <div className="bg-green-50 text-green-700 px-4 py-2 rounded-full flex items-center">
                       <ThumbsUp size={18} className="mr-2" />
@@ -383,7 +377,7 @@ const AdminElectionPage = () => {
                     </div>
                   )}
                 </div>
-                
+
                 {!user && activeElection?.status === 'active' && (
                   <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-start">
@@ -400,39 +394,39 @@ const AdminElectionPage = () => {
                     </Link>
                   </div>
                 )}
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {candidates.map((candidate) => {
                     const isSelectedCandidate = votedFor === candidate.id;
                     const totalVotes = candidates.reduce((sum, c) => sum + c.votes_count, 0);
-                    const votePercentage = totalVotes > 0 
-                      ? Math.round((candidate.votes_count / totalVotes) * 100) 
+                    const votePercentage = totalVotes > 0
+                      ? Math.round((candidate.votes_count / totalVotes) * 100)
                       : 0;
-                    
+
                     return (
-                      <div 
-                        key={candidate.id} 
+                      <div
+                        key={candidate.id}
                         className={`bg-white rounded-xl shadow-sm border ${
                           isSelectedCandidate ? 'border-visa-blue ring-2 ring-visa-blue/20' : 'border-gray-100'
                         } overflow-hidden hover:shadow-md transition-shadow`}
                       >
                         <div className="aspect-[4/3] overflow-hidden">
-                          <img 
-                            src={candidate.image_url} 
-                            alt={candidate.name} 
+                          <img
+                            src={candidate.image_url}
+                            alt={candidate.name}
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        
+
                         <div className="p-6">
                           <h3 className="text-xl font-bold text-visa-navy mb-2">{candidate.name}</h3>
                           <p className="text-gray-600 mb-4 line-clamp-3">{candidate.bio}</p>
-                          
+
                           {activeElection?.status === 'active' ? (
                             <div className="space-y-4">
                               {(hasVoted || activeElection.status !== 'active') && (
                                 <div className="bg-gray-100 rounded-full h-2 mb-2">
-                                  <div 
+                                  <div
                                     className={`h-2 rounded-full ${
                                       isSelectedCandidate ? 'bg-visa-blue' : 'bg-gray-300'
                                     }`}
@@ -440,16 +434,16 @@ const AdminElectionPage = () => {
                                   ></div>
                                 </div>
                               )}
-                              
+
                               <div className="flex items-center justify-between">
                                 <span className="text-gray-500 font-medium">
                                   {candidate.votes_count} votes
                                   {hasVoted && ` (${votePercentage}%)`}
                                 </span>
-                                
+
                                 {activeElection.status === 'active' && !hasVoted && (
-                                  <Button 
-                                    onClick={() => handleVote(candidate.id)} 
+                                  <Button
+                                    onClick={() => handleVote(candidate.id)}
                                     disabled={isVoting}
                                     className={`${
                                       isVoting ? 'bg-gray-300' : 'bg-visa-blue hover:bg-visa-navy'
@@ -468,11 +462,11 @@ const AdminElectionPage = () => {
                                     )}
                                   </Button>
                                 )}
-                                
+
                                 {activeElection.status === 'active' && hasVoted && (
                                   <span className={`text-sm font-medium px-3 py-1 rounded-full ${
-                                    isSelectedCandidate 
-                                      ? 'bg-green-100 text-green-700' 
+                                    isSelectedCandidate
+                                      ? 'bg-green-100 text-green-700'
                                       : 'bg-gray-100 text-gray-500'
                                   }`}>
                                     {isSelectedCandidate ? 'Your vote' : ''}
@@ -483,21 +477,21 @@ const AdminElectionPage = () => {
                           ) : (
                             <div className="space-y-4">
                               <div className="bg-gray-100 rounded-full h-2 mb-2">
-                                <div 
+                                <div
                                   className={`h-2 rounded-full ${
                                     activeElection?.status === 'completed' && candidate === candidates[0]
-                                      ? 'bg-visa-gold' 
+                                      ? 'bg-visa-gold'
                                       : 'bg-visa-blue'
                                   }`}
                                   style={{ width: `${votePercentage}%` }}
                                 ></div>
                               </div>
-                              
+
                               <div className="flex items-center justify-between">
                                 <span className="text-gray-500 font-medium">
                                   {candidate.votes_count} votes ({votePercentage}%)
                                 </span>
-                                
+
                                 {activeElection?.status === 'completed' && candidate === candidates[0] && (
                                   <span className="text-sm font-medium bg-visa-gold/20 text-visa-navy px-3 py-1 rounded-full flex items-center">
                                     <Trophy size={14} className="mr-1" />
@@ -523,7 +517,7 @@ const AdminElectionPage = () => {
             )}
           </div>
         </section>
-        
+
         {activeElection?.status === 'active' && (
           <section className="py-12 bg-visa-navy">
             <div className="container-custom mx-auto">
@@ -532,7 +526,7 @@ const AdminElectionPage = () => {
                   Election Information
                 </h2>
                 <p className="text-blue-100 mb-6">
-                  The elected administrators will serve a one-year term and be responsible for 
+                  The elected administrators will serve a one-year term and be responsible for
                   moderating our community, organizing events, and developing resources for F-1 visa applicants.
                 </p>
                 <div className="flex flex-wrap justify-center gap-4">
@@ -547,7 +541,7 @@ const AdminElectionPage = () => {
             </div>
           </section>
         )}
-        
+
         {activeElection?.status === 'completed' && (
           <section className="py-12 bg-visa-light">
             <div className="container-custom mx-auto">
@@ -556,7 +550,7 @@ const AdminElectionPage = () => {
                   Meet Your New Administrators
                 </h2>
                 <p className="text-gray-700 mb-6">
-                  Thank you to everyone who participated in the election! The new administration team 
+                  Thank you to everyone who participated in the election! The new administration team
                   will begin their term on January 1, 2025.
                 </p>
                 <Button className="bg-visa-blue hover:bg-visa-navy text-white">

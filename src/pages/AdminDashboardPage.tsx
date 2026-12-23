@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
+import { useAdminAuth } from '@/components/auth/AdminAuthProvider';
 import { AlertTriangle, Trash2, Bell, MessageSquare, Star, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -42,6 +43,7 @@ interface Notice {
 export default function AdminDashboardPage(): JSX.Element {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { isAdmin, isLoading: isAuthLoading, signOut } = useAdminAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [experiences, setExperiences] = useState<Experience[]>([]);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -54,19 +56,19 @@ export default function AdminDashboardPage(): JSX.Element {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState<{ type: string; id: string } | null>(null);
 
-  // Check admin authentication
+  // Check admin authentication (server-verified via Supabase Auth)
   useEffect(() => {
-    const isAuthenticated = sessionStorage.getItem('isAdminAuthenticated');
-    if (!isAuthenticated) {
+    if (!isAuthLoading && !isAdmin) {
       navigate('/admin-login');
     }
-  }, [navigate]);
+  }, [isAdmin, isAuthLoading, navigate]);
 
-  // Fetch data
+  // Fetch data once the admin session is confirmed
   useEffect(() => {
+    if (!isAdmin) return;
     fetchExperiences();
     fetchTestimonials();
-  }, []);
+  }, [isAdmin]);
 
   const fetchExperiences = async () => {
     try {
@@ -249,11 +251,27 @@ export default function AdminDashboardPage(): JSX.Element {
     }
   };
 
-  const handleLogout = () => {
-    sessionStorage.removeItem('isAdminAuthenticated');
-    sessionStorage.removeItem('adminEmail');
+  const handleLogout = async () => {
+    try {
+      await signOut();
+    } catch (error) {
+      console.error('Error signing out:', error);
+    }
     navigate('/admin-login');
   };
+
+  if (isAuthLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <Loader2 className="w-6 h-6 mr-2 animate-spin text-visa-blue" />
+        <span className="text-gray-600">Checking admin session...</span>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
